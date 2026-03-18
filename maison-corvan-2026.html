@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maison Corvan — Plan Stratégique 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#07070a;
+  --paper:#f7f4ef;
+  --gold:#b89a5c;
+  --gold2:#8a7040;
+  --dim:#9a9690;
+  --faint:rgba(184,154,92,.13);
+  --border:rgba(184,154,92,.2);
+  --card:#0d0c0a;
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{background:var(--ink);color:var(--paper);font-family:'Jost',sans-serif;font-weight:300;line-height:1.75;overflow-x:hidden}
+
+/* ─── CURSOR ─── */
+*{cursor:none!important}
+#cur{position:fixed;width:6px;height:6px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s,opacity .2s}
+#cur2{position:fixed;width:28px;height:28px;border:1px solid rgba(184,154,92,.5);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:left .12s,top .12s,width .2s,height .2s}
+
+/* ─── NAV ─── */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;justify-content:space-between;align-items:center;padding:20px 56px;background:rgba(7,7,10,.96);border-bottom:1px solid var(--border)}
+.n-logo{font-family:'Playfair Display',serif;font-size:15px;font-weight:400;letter-spacing:.32em;text-transform:uppercase;color:var(--paper)}
+.n-links{display:flex;gap:36px;list-style:none}
+.n-links a{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);text-decoration:none;transition:color .2s}
+.n-links a:hover{color:var(--gold)}
+.n-tag{font-size:8px;letter-spacing:.28em;color:var(--gold2);text-transform:uppercase}
+
+/* ─── HERO ─── */
+.hero{height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding:0 56px 72px;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);opacity:.04}
+.hero-bg span{border:1px solid var(--gold)}
+.hero-year{position:absolute;top:50%;right:56px;transform:translateY(-50%);font-size:clamp(140px,18vw,220px);font-family:'Playfair Display',serif;font-weight:400;color:rgba(184,154,92,.06);line-height:1;pointer-events:none;user-select:none}
+.hero-eyebrow{font-size:9px;letter-spacing:.5em;color:var(--gold);text-transform:uppercase;margin-bottom:24px;opacity:0;animation:fadeUp .8s ease .1s forwards}
+.hero-h1{font-family:'Playfair Display',serif;font-size:clamp(52px,8vw,104px);font-weight:400;line-height:.92;margin-bottom:32px;opacity:0;animation:fadeUp .8s ease .3s forwards}
+.hero-h1 em{font-style:italic;color:var(--gold)}
+.hero-meta{display:flex;gap:48px;opacity:0;animation:fadeUp .8s ease .5s forwards}
+.hero-meta-item{display:flex;flex-direction:column;gap:4px}
+.hero-meta-item span:first-child{font-size:8px;letter-spacing:.35em;text-transform:uppercase;color:var(--dim)}
+.hero-meta-item span:last-child{font-size:13px;font-weight:400;color:var(--paper)}
+.hero-scroll{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;animation:fadeIn 1s ease 1s forwards}
+.hero-scroll span{font-size:8px;letter-spacing:.35em;text-transform:uppercase;color:var(--gold2)}
+.hero-scroll-line{width:1px;height:40px;background:linear-gradient(to bottom,var(--gold),transparent)}
+
+/* ─── SECTIONS ─── */
+section{max-width:1120px;margin:0 auto;padding:112px 56px}
+.s-label{font-size:8px;letter-spacing:.5em;text-transform:uppercase;color:var(--gold);margin-bottom:16px;display:flex;align-items:center;gap:12px}
+.s-label::before{content:'';width:24px;height:1px;background:var(--gold2)}
+.s-title{font-family:'Playfair Display',serif;font-size:clamp(34px,4.5vw,58px);font-weight:400;line-height:1.05;margin-bottom:48px}
+.s-title em{font-style:italic;color:var(--gold)}
+.divider{max-width:1120px;margin:0 auto;height:1px;background:var(--border)}
+.r{opacity:0;transform:translateY(16px);transition:opacity .7s,transform .7s}
+.r.in{opacity:1;transform:none}
+
+/* ─── MANIFESTE ─── */
+.manifeste-text{font-family:'Playfair Display',serif;font-size:clamp(20px,2.8vw,32px);font-weight:400;font-style:italic;line-height:1.55;color:var(--paper);max-width:780px;border-left:1px solid var(--gold);padding-left:40px;margin-bottom:56px}
+.manifeste-text em{color:var(--gold)}
+.founders-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border)}
+.founder{background:var(--ink);padding:36px 28px}
+.founder-initial{font-family:'Playfair Display',serif;font-size:40px;font-weight:400;color:rgba(184,154,92,.15);line-height:1;margin-bottom:16px}
+.founder-name{font-size:14px;font-weight:400;color:var(--paper);margin-bottom:4px}
+.founder-role{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold2)}
+
+/* ─── MARCHÉ ─── */
+.market-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);margin-bottom:64px}
+.kpi{background:var(--card);padding:36px 28px}
+.kpi-val{font-family:'Playfair Display',serif;font-size:36px;font-weight:400;color:var(--gold);line-height:1;margin-bottom:8px}
+.kpi-label{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+.kpi-note{font-size:11px;color:var(--dim);line-height:1.5}
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-bottom:64px}
+.chart-wrap{background:var(--card);border:1px solid var(--border);padding:32px}
+.chart-title{font-size:9px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.chart-sub{font-size:11px;color:var(--dim);margin-bottom:24px}
+.chart-wrap canvas{max-height:200px}
+.bench-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border)}
+.bench{background:var(--card);padding:32px 28px}
+.bench-name{font-family:'Playfair Display',serif;font-size:18px;font-weight:400;margin-bottom:8px;color:var(--paper)}
+.bench-tag{font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold2);margin-bottom:16px}
+.bench-bar-wrap{margin-bottom:10px}
+.bench-bar-label{display:flex;justify-content:space-between;font-size:10px;color:var(--dim);margin-bottom:4px}
+.bench-bar{height:2px;background:rgba(184,154,92,.15)}
+.bench-bar-fill{height:100%;background:var(--gold);transition:width 1.2s ease}
+.bench-lesson{font-size:11px;color:var(--dim);line-height:1.6;margin-top:16px;border-top:1px solid var(--border);padding-top:14px}
+
+/* ─── STRATÉGIE CONTENU ─── */
+.content-intro{font-size:16px;color:var(--paper);max-width:640px;line-height:1.85;margin-bottom:64px}
+.content-intro strong{font-weight:400;color:var(--gold)}
+.episode-frame{border:1px solid var(--gold);padding:48px;position:relative;margin-bottom:48px}
+.ep-badge{position:absolute;top:-10px;left:32px;background:var(--ink);padding:0 14px;font-size:8px;letter-spacing:.38em;color:var(--gold);text-transform:uppercase}
+.ep-title{font-family:'Playfair Display',serif;font-size:24px;font-weight:400;font-style:italic;margin-bottom:20px}
+.ep-body{font-size:13px;color:rgba(247,244,239,.75);line-height:1.9;max-width:620px}
+.ep-body em{font-style:italic;color:var(--gold)}
+.ep-chars{display:flex;flex-wrap:wrap;gap:6px;margin-top:24px}
+.ep-char{background:rgba(184,154,92,.06);border:1px solid var(--border);padding:7px 14px;font-size:10px;letter-spacing:.1em;color:var(--dim)}
+
+/* ─── STORYBOARD MOCKUP ─── */
+.storyboard{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-bottom:64px}
+.sb-frame{background:var(--card);border:1px solid var(--border);aspect-ratio:9/16;display:flex;flex-direction:column;justify-content:flex-end;padding:14px;position:relative;overflow:hidden}
+.sb-frame::before{content:attr(data-n);position:absolute;top:10px;left:12px;font-size:8px;letter-spacing:.2em;color:var(--gold2)}
+.sb-visual{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.sb-caption{font-size:10px;color:var(--dim);line-height:1.5;position:relative;z-index:1}
+.sb-caption strong{display:block;font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-bottom:4px;font-weight:400}
+
+/* ─── FUNNEL ─── */
+.funnel-wrap{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-bottom:64px;align-items:start}
+.funnel{display:flex;flex-direction:column;gap:2px}
+.funnel-step{display:flex;align-items:center;gap:20px;padding:20px 24px;background:var(--card);border:1px solid var(--border);position:relative}
+.funnel-step::after{content:'';position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid var(--border);z-index:1}
+.funnel-step:last-child::after{display:none}
+.funnel-step.active{border-color:var(--gold);background:rgba(184,154,92,.05)}
+.funnel-n{font-family:'Playfair Display',serif;font-size:28px;color:rgba(184,154,92,.2);line-height:1;min-width:36px}
+.funnel-step.active .funnel-n{color:var(--gold)}
+.funnel-info h4{font-size:11px;font-weight:400;letter-spacing:.12em;text-transform:uppercase;color:var(--paper);margin-bottom:4px}
+.funnel-info p{font-size:11px;color:var(--dim);line-height:1.6}
+.funnel-stat{margin-left:auto;text-align:right;flex-shrink:0}
+.funnel-stat span:first-child{display:block;font-family:'Playfair Display',serif;font-size:22px;color:var(--gold)}
+.funnel-stat span:last-child{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.fomo-box{background:var(--card);border:1px solid var(--border);padding:36px}
+.fomo-box h3{font-family:'Playfair Display',serif;font-size:20px;font-weight:400;margin-bottom:24px}
+.fomo-item{display:flex;gap:16px;margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.fomo-item:last-child{border:none;margin:0;padding:0}
+.fomo-item-icon{font-family:'Playfair Display',serif;font-size:20px;color:var(--gold2);min-width:24px}
+.fomo-item p{font-size:12px;color:var(--dim);line-height:1.7}
+.fomo-item p strong{color:var(--paper);font-weight:400}
+
+/* ─── PACKAGING MOCKUP ─── */
+.pkg-mockup{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-bottom:64px}
+.pkg-visual{background:var(--card);border:1px solid var(--border);padding:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;min-height:360px}
+.pkg-box{width:160px;height:110px;border:1px solid var(--gold);position:relative;display:flex;align-items:center;justify-content:center}
+.pkg-box::before{content:'';position:absolute;top:-6px;left:-6px;right:-6px;bottom:-6px;border:1px solid rgba(184,154,92,.2)}
+.pkg-box-label{font-family:'Playfair Display',serif;font-size:11px;letter-spacing:.4em;text-transform:uppercase;color:var(--gold)}
+.pkg-tag{width:80px;height:40px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center}
+.pkg-tag-text{font-size:8px;letter-spacing:.3em;color:var(--dim)}
+.pkg-candy{width:48px;height:20px;border-radius:10px;background:rgba(184,154,92,.15);border:1px solid var(--border);display:flex;align-items:center;justify-content:center}
+.pkg-candy-text{font-size:7px;letter-spacing:.2em;color:var(--gold2)}
+.pkg-details{display:flex;flex-direction:column;gap:16px;justify-content:center}
+.pkg-detail-item{padding:20px 24px;background:var(--card);border:1px solid var(--border)}
+.pkg-detail-item h4{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.pkg-detail-item p{font-size:12px;color:var(--dim);line-height:1.6}
+
+/* ─── ÉQUIPES ─── */
+.teams-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-bottom:64px}
+.team-card{background:var(--card);border:1px solid var(--border);padding:40px}
+.team-card.featured{border-color:var(--gold);background:rgba(184,154,92,.03)}
+.team-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid var(--border)}
+.team-name{font-family:'Playfair Display',serif;font-size:20px;font-weight:400}
+.team-count{font-size:8px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold2)}
+.team-mission{font-size:13px;color:rgba(247,244,239,.75);line-height:1.8;margin-bottom:24px}
+.team-tasks{list-style:none;display:flex;flex-direction:column;gap:10px}
+.team-tasks li{font-size:12px;color:var(--dim);display:flex;align-items:flex-start;gap:10px;line-height:1.6}
+.team-tasks li::before{content:'—';color:var(--gold2);flex-shrink:0}
+.team-identity{margin-top:24px;padding-top:24px;border-top:1px solid var(--border)}
+.team-identity-label{font-size:8px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+.identity-bars{display:flex;flex-direction:column;gap:8px}
+.id-bar{display:flex;align-items:center;gap:12px}
+.id-bar span{font-size:10px;color:var(--dim);min-width:110px}
+.id-bar-track{flex:1;height:1px;background:rgba(184,154,92,.12)}
+.id-bar-fill{height:100%;background:var(--gold)}
+
+/* ─── ROADMAP ─── */
+.roadmap-timeline{display:grid;grid-template-columns:1fr;gap:0}
+.rm-phase{display:grid;grid-template-columns:160px 1px 1fr;gap:0 40px;padding:40px 0}
+.rm-phase:not(:last-child){border-bottom:1px solid var(--border)}
+.rm-date{font-size:9px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);padding-top:4px}
+.rm-line{background:var(--border);position:relative}
+.rm-line::before{content:'';position:absolute;top:6px;left:50%;transform:translateX(-50%);width:8px;height:8px;border-radius:50%;background:var(--ink);border:1px solid var(--gold)}
+.rm-phase.active .rm-line::before{background:var(--gold)}
+.rm-content h3{font-family:'Playfair Display',serif;font-size:20px;font-weight:400;margin-bottom:12px}
+.rm-content p{font-size:13px;color:var(--dim);line-height:1.8;margin-bottom:16px}
+.rm-tags{display:flex;flex-wrap:wrap;gap:6px}
+.rm-tag{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold2);border:1px solid var(--border);padding:5px 12px}
+
+/* ─── DROP ─── */
+.drop-hero{border:1px solid var(--gold);padding:56px;position:relative;margin-bottom:48px;overflow:hidden}
+.drop-hero::before{content:'100';position:absolute;right:-20px;top:50%;transform:translateY(-50%);font-family:'Playfair Display',serif;font-size:220px;color:rgba(184,154,92,.04);line-height:1;pointer-events:none}
+.drop-hero h2{font-family:'Playfair Display',serif;font-size:clamp(32px,5vw,64px);font-weight:400;margin-bottom:12px}
+.drop-hero h2 em{font-style:italic;color:var(--gold)}
+.drop-hero p{font-size:14px;color:var(--dim);max-width:520px;line-height:1.8}
+.drop-specs{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);margin-bottom:48px}
+.drop-spec{background:var(--card);padding:32px 28px}
+.drop-spec-n{font-family:'Playfair Display',serif;font-size:44px;color:var(--gold);line-height:1;margin-bottom:8px}
+.drop-spec-label{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+.drop-spec-note{font-size:11px;color:rgba(247,244,239,.5);line-height:1.5}
+
+/* ─── CLOSING ─── */
+.closing{background:rgba(184,154,92,.03);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:100px 56px;text-align:center}
+.closing-quote{font-family:'Playfair Display',serif;font-size:clamp(22px,3.5vw,44px);font-weight:400;font-style:italic;line-height:1.45;color:var(--paper);max-width:760px;margin:0 auto 40px}
+.closing-quote em{color:var(--gold)}
+.closing-sub{font-size:9px;letter-spacing:.4em;text-transform:uppercase;color:var(--dim)}
+footer{padding:40px 56px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border)}
+.f-brand{font-family:'Playfair Display',serif;font-size:14px;letter-spacing:.3em;text-transform:uppercase}
+.f-note{font-size:9px;letter-spacing:.15em;color:var(--dim)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@media(max-width:768px){
+  nav{padding:16px 24px}.n-links{display:none}
+  section{padding:72px 24px}
+  .hero{padding:0 24px 56px}
+  .market-kpis,.bench-grid,.founders-grid{grid-template-columns:1fr 1fr}
+  .charts-grid,.funnel-wrap,.pkg-mockup,.teams-grid{grid-template-columns:1fr}
+  .storyboard{grid-template-columns:repeat(2,1fr)}
+  .drop-specs{grid-template-columns:1fr 1fr}
+  .rm-phase{grid-template-columns:1fr}
+  .rm-line{display:none}
+  .rm-date{margin-bottom:8px}
+  footer{flex-direction:column;gap:12px;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur2"></div>
+
+<nav>
+  <span class="n-logo">Maison Corvan</span>
+  <ul class="n-links">
+    <li><a href="#manifeste">Vision</a></li>
+    <li><a href="#marche">Marché</a></li>
+    <li><a href="#contenu">Contenu</a></li>
+    <li><a href="#equipes">Équipes</a></li>
+    <li><a href="#drop">Drop</a></li>
+    <li><a href="#roadmap">Roadmap</a></li>
+  </ul>
+  <span class="n-tag">Document interne 2026</span>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg" id="hbg"></div>
+  <div class="hero-year">2026</div>
+  <p class="hero-eyebrow">Plan stratégique confidentiel</p>
+  <h1 class="hero-h1">Maison<br><em>Corvan.</em><br>Le plan.</h1>
+  <div class="hero-meta">
+    <div class="hero-meta-item"><span>Fondateurs</span><span>Andrej · Vanja · Konstatin · Akeem</span></div>
+    <div class="hero-meta-item"><span>Horizon</span><span>Hiver 2026</span></div>
+    <div class="hero-meta-item"><span>Objectif</span><span>100 pièces numérotées</span></div>
+    <div class="hero-meta-item"><span>Modèle</span><span>Contenu → Audience → Drop</span></div>
+  </div>
+  <div class="hero-scroll"><span>Scroll</span><div class="hero-scroll-line"></div></div>
+</div>
+
+<!-- MANIFESTE -->
+<div id="manifeste"></div>
+<section>
+  <div class="s-label r">01 — Vision</div>
+  <h2 class="s-title r">Ce que nous<br><em>construisons.</em></h2>
+  <p class="manifeste-text r">
+    Corvan ne lance pas une marque de vêtements.<br>
+    Corvan lance <em>une série.</em><br><br>
+    L'audience d'abord. Le produit ensuite.<br>
+    La communauté co-crée. Le client mérite d'entrer.
+  </p>
+  <div class="founders-grid r">
+    <div class="founder"><div class="founder-initial">A</div><div class="founder-name">Andrej</div><div class="founder-role">Co-Fondateur</div></div>
+    <div class="founder"><div class="founder-initial">V</div><div class="founder-name">Vanja</div><div class="founder-role">Co-Fondateur</div></div>
+    <div class="founder"><div class="founder-initial">K</div><div class="founder-name">Konstatin</div><div class="founder-role">Co-Fondateur</div></div>
+    <div class="founder"><div class="founder-initial">A</div><div class="founder-name">Akeem</div><div class="founder-role">Co-Fondateur</div></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- MARCHÉ -->
+<div id="marche"></div>
+<section>
+  <div class="s-label r">02 — Analyse marché</div>
+  <h2 class="s-title r">Le terrain.<br><em>Les chiffres.</em></h2>
+
+  <div class="market-kpis r">
+    <div class="kpi"><div class="kpi-val">$618Md</div><div class="kpi-label">Marché mode Gen Z 2026</div><div class="kpi-note">+8.9% par an. Streetwear & quiet luxury en tête.</div></div>
+    <div class="kpi"><div class="kpi-val">73%</div><div class="kpi-label">Gen Z découvrent une marque sur TikTok</div><div class="kpi-note">Avant Instagram (61%) et YouTube (48%).</div></div>
+    <div class="kpi"><div class="kpi-val">4.2×</div><div class="kpi-label">Taux de conversion drop vs vente classique</div><div class="kpi-note">Le FOMO génère 4× plus d'achats impulsifs.</div></div>
+    <div class="kpi"><div class="kpi-val">$0.02</div><div class="kpi-label">Revenu TikTok par vue (monétisation 1min+)</div><div class="kpi-note">1M de vues = ~20 000€ réinvestis en production.</div></div>
+  </div>
+
+  <div class="charts-grid r">
+    <div class="chart-wrap">
+      <div class="chart-title">Croissance marché streetwear / quiet luxury</div>
+      <div class="chart-sub">Milliards USD — projection 2022–2027</div>
+      <canvas id="chartMarket"></canvas>
+    </div>
+    <div class="chart-wrap">
+      <div class="chart-title">Potentiel de monétisation TikTok</div>
+      <div class="chart-sub">Revenu cumulé estimé selon la croissance abonnés</div>
+      <canvas id="chartTiktok"></canvas>
+    </div>
+  </div>
+
+  <div class="s-label r">Benchmarks</div>
+  <div class="bench-grid r">
+    <div class="bench">
+      <div class="bench-name">Corteiz</div>
+      <div class="bench-tag">Streetwear · Drop culture</div>
+      <div class="bench-bar-wrap"><div class="bench-bar-label"><span>FOMO</span><span>97%</span></div><div class="bench-bar"><div class="bench-bar-fill" style="width:97%"></div></div></div>
+      <div class="bench-bar-wrap"><div class="bench-bar-label"><span>Communauté</span><span>95%</span></div><div class="bench-bar"><div class="bench-bar-fill" style="width:95%"></div></div></div>
+      <div class="bench-bar-wrap"><div class="bench-bar-label"><span>Contenu organique</span><span>88%</span></div><div class="bench-bar"><div class="bench-bar-fill" style="width:88%"></div></div></div>
+      <div class="bench-lesson">A bâti 200M€ de valorisation sans pub payante. Le drop exclusif comme seul canal de vente. <strong style="color:var(--paper);font-weight:300">Ce que Corvan réplique.</strong></div>
+    </div>
+    <div class="bench">
+      <div class="bench-name">Jacquemus</div>
+      <div class="bench-tag">Quiet luxury · Storytelling</div>
+      <div class="bench-bar-wrap"><div class="bench-bar-label"><span>Narration visuelle</span><span>98%</span></div><div class="bench-bar"><div class="bench-bar-fill" style="width:98%"></div></div></div>
+      <div class="bench-bar-wrap"><div class="bench-bar-label"><span>Désirabilité</span><span>92%</span></div><div class="bench-bar"><div class="bench-bar-fill" style="width:92%"></div></div></div>
+      <div class="bench-bar-wrap"><div class="bench-bar-label"><span>Accessibilité prix</span><span>45%</span></div><div class="bench-bar"><div class="bench-bar-fill" style="width:45%"></div></div></div>
+      <div class="bench-lesson">Le contenu comme campagne permanente. Chaque image est un acte de marque. <strong style="color:var(--paper);font-weight:300">L'esthétique que Corvan revendique.</strong></div>
+    </div>
+    <div class="bench">
+      <div class="bench-name">Madhappy</div>
+      <div class="bench-tag">Gen Z · Communauté de valeurs</div>
+      <div class="bench-bar-wrap"><div class="bench-bar-label"><span>Identité forte</span><span>91%</span></div><div class="bench-bar"><div class="bench-bar-fill" style="width:91%"></div></div></div>
+      <div class="bench-bar-wrap"><div class="bench-bar-label"><span>Engagement équipe</span><span>89%</span></div><div class="bench-bar"><div class="bench-bar-fill" style="width:89%"></div></div></div>
+      <div class="bench-bar-wrap"><div class="bench-bar-label"><span>Scalabilité</span><span>72%</span></div><div class="bench-bar"><div class="bench-bar-fill" style="width:72%"></div></div></div>
+      <div class="bench-lesson">Les personnages de l'équipe comme pilier de marque. <strong style="color:var(--paper);font-weight:300">Le modèle humain de Corvan.</strong></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CONTENU -->
+<div id="contenu"></div>
+<section>
+  <div class="s-label r">03 — Stratégie contenu</div>
+  <h2 class="s-title r">On ne fait pas<br><em>de la mode.</em><br>On fait de la télé.</h2>
+
+  <p class="content-intro r">
+    Format principal : TikTok / Reels / Shorts — <strong>1 minute minimum</strong> pour activer la monétisation.
+    Chaque vidéo est un épisode. Chaque épisode est un script. Il n'y a pas de charte graphique.
+    <strong>L'équipe est l'identité.</strong>
+  </p>
+
+  <div class="episode-frame r">
+    <span class="ep-badge">Épisode 01 — Pilote</span>
+    <h3 class="ep-title">« Que le style soit avec vous »</h3>
+    <p class="ep-body">
+      Un téléphone sonne. Une voix dans l'ombre : <em>« Venez. »</em><br><br>
+      Sept personnes reçoivent l'appel. Sept univers — la salle de sport, un cours, une soirée,
+      un repas de famille, un bureau de code, un braquage, un mariage.<br><br>
+      Ils arrivent tous dans une cave. Un homme de dos.<br>
+      Il dit : <em>« Vous savez pourquoi vous êtes là. »</em> L'épisode s'arrête.
+    </p>
+    <div class="ep-chars">
+      <span class="ep-char">Salle de sport</span><span class="ep-char">En cours</span>
+      <span class="ep-char">Soirée</span><span class="ep-char">En famille</span>
+      <span class="ep-char">Bureau / geek</span><span class="ep-char">Braquage</span>
+      <span class="ep-char">Mariage</span>
+    </div>
+  </div>
+
+  <!-- STORYBOARD -->
+  <div class="s-label r" style="margin-bottom:16px">Storyboard — Épisode 01</div>
+  <div class="storyboard r">
+    <div class="sb-frame" data-n="01">
+      <div class="sb-visual">
+        <svg width="60" height="60" viewBox="0 0 60 60"><circle cx="30" cy="30" r="28" fill="none" stroke="rgba(184,154,92,.3)" stroke-width="1"/><rect x="22" y="18" width="16" height="24" rx="2" fill="none" stroke="rgba(184,154,92,.5)" stroke-width="1"/><line x1="30" y1="42" x2="30" y2="52" stroke="rgba(184,154,92,.4)" stroke-width="1"/></svg>
+      </div>
+      <div class="sb-caption"><strong>Ouverture</strong>Écran noir. Téléphone qui vibre.</div>
+    </div>
+    <div class="sb-frame" data-n="02">
+      <div class="sb-visual">
+        <svg width="70" height="50" viewBox="0 0 70 50"><rect x="5" y="5" width="18" height="18" rx="1" fill="none" stroke="rgba(184,154,92,.4)" stroke-width="1"/><rect x="27" y="5" width="18" height="18" rx="1" fill="none" stroke="rgba(184,154,92,.3)" stroke-width="1"/><rect x="47" y="5" width="18" height="18" rx="1" fill="none" stroke="rgba(184,154,92,.3)" stroke-width="1"/><rect x="5" y="27" width="18" height="18" rx="1" fill="none" stroke="rgba(184,154,92,.3)" stroke-width="1"/><rect x="27" y="27" width="18" height="18" rx="1" fill="none" stroke="rgba(184,154,92,.3)" stroke-width="1"/><rect x="47" y="27" width="18" height="18" rx="1" fill="none" stroke="rgba(184,154,92,.4)" stroke-width="1"/></svg>
+      </div>
+      <div class="sb-caption"><strong>Appel reçu</strong>Split-screen. 7 univers simultanés.</div>
+    </div>
+    <div class="sb-frame" data-n="03">
+      <div class="sb-visual">
+        <svg width="40" height="60" viewBox="0 0 40 60"><line x1="20" y1="0" x2="20" y2="60" stroke="rgba(184,154,92,.2)" stroke-width="1" stroke-dasharray="4 3"/><circle cx="20" cy="10" r="3" fill="rgba(184,154,92,.5)"/><circle cx="20" cy="25" r="3" fill="rgba(184,154,92,.4)"/><circle cx="20" cy="40" r="3" fill="rgba(184,154,92,.3)"/><circle cx="20" cy="55" r="4" fill="rgba(184,154,92,.7)" stroke="rgba(184,154,92,.3)" stroke-width="2"/></svg>
+      </div>
+      <div class="sb-caption"><strong>Convergence</strong>Tous descendent. Traveling vers la cave.</div>
+    </div>
+    <div class="sb-frame" data-n="04">
+      <div class="sb-visual">
+        <svg width="50" height="60" viewBox="0 0 50 60"><circle cx="25" cy="20" r="10" fill="none" stroke="rgba(184,154,92,.15)" stroke-width="1"/><line x1="15" y1="30" x2="10" y2="55" stroke="rgba(184,154,92,.3)" stroke-width="1.5"/><line x1="35" y1="30" x2="40" y2="55" stroke="rgba(184,154,92,.3)" stroke-width="1.5"/><line x1="5" y1="40" x2="45" y2="40" stroke="rgba(184,154,92,.4)" stroke-width="1"/></svg>
+      </div>
+      <div class="sb-caption"><strong>Chute</strong>Vue de dos. Silence. La phrase. Cut noir.</div>
+    </div>
+  </div>
+
+  <!-- FUNNEL + FOMO -->
+  <div class="s-label r" style="margin-bottom:16px">Funnel — De la vue au drop</div>
+  <div class="funnel-wrap r">
+    <div class="funnel">
+      <div class="funnel-step">
+        <div class="funnel-n">1</div>
+        <div class="funnel-info"><h4>Vue organique TikTok</h4><p>L'épisode est vu. L'intrigue crée le commentaire. L'algorithme pousse.</p></div>
+        <div class="funnel-stat"><span>∞</span><span>Vues</span></div>
+      </div>
+      <div class="funnel-step">
+        <div class="funnel-n">2</div>
+        <div class="funnel-info"><h4>Abonné compte Corvan</h4><p>Le follow arrive naturellement. On entretient avec défis et réponses.</p></div>
+        <div class="funnel-stat"><span>~8%</span><span>Des vues</span></div>
+      </div>
+      <div class="funnel-step">
+        <div class="funnel-n">3</div>
+        <div class="funnel-info"><h4>Inscription newsletter</h4><p>Le CTA dans les épisodes. Accès code privé. Sentiment d'appartenance.</p></div>
+        <div class="funnel-stat"><span>~3%</span><span>Des abonnés</span></div>
+      </div>
+      <div class="funnel-step active">
+        <div class="funnel-n">4</div>
+        <div class="funnel-info"><h4>Accès au Drop</h4><p>48h avant le public. Code unique. 100 pièces. Jamais plus.</p></div>
+        <div class="funnel-stat"><span>100</span><span>Pièces max</span></div>
+      </div>
+    </div>
+    <div class="fomo-box">
+      <h3>Mécanique du FOMO</h3>
+      <div class="fomo-item"><div class="fomo-item-icon">I</div><p><strong>La rareté réelle.</strong> 100 exemplaires numérotés. Jamais réimprimés. La numérotation est visible sur la pièce.</p></div>
+      <div class="fomo-item"><div class="fomo-item-icon">II</div><p><strong>L'accès mérité.</strong> Seuls les inscrits newsletter achètent. On ne court pas après le client — il doit mériter l'entrée.</p></div>
+      <div class="fomo-item"><div class="fomo-item-icon">III</div><p><strong>La série comme compte à rebours.</strong> Chaque épisode rapproche du drop sans le nommer explicitement. La communauté anticipe d'elle-même.</p></div>
+      <div class="fomo-item"><div class="fomo-item-icon">IV</div><p><strong>Le QR code comme récompense.</strong> Accès à la collection suivante réservé aux 100 premiers. La fidélité est structurelle.</p></div>
+    </div>
+  </div>
+
+  <!-- PACKAGING MOCKUP -->
+  <div class="s-label r" style="margin-bottom:16px">Packaging — L'expérience physique</div>
+  <div class="pkg-mockup r">
+    <div class="pkg-visual">
+      <div class="pkg-box"><span class="pkg-box-label">CORVAN</span></div>
+      <div style="display:flex;gap:16px;align-items:center">
+        <div class="pkg-tag"><span class="pkg-tag-text">N° 001 / 100</span></div>
+        <div class="pkg-candy"><span class="pkg-candy-text">CORVAN</span></div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+        <div style="width:36px;height:36px;border:1px solid rgba(184,154,92,.3);display:flex;align-items:center;justify-content:center">
+          <svg width="20" height="20" viewBox="0 0 20 20"><rect x="2" y="2" width="7" height="7" fill="rgba(184,154,92,.6)"/><rect x="11" y="2" width="7" height="7" fill="rgba(184,154,92,.6)"/><rect x="2" y="11" width="7" height="7" fill="rgba(184,154,92,.6)"/><rect x="14" y="14" width="4" height="4" fill="rgba(184,154,92,.3)"/></svg>
+        </div>
+        <span style="font-size:8px;letter-spacing:.2em;color:var(--dim)">QR CODE</span>
+      </div>
+    </div>
+    <div class="pkg-details">
+      <div class="pkg-detail-item"><h4>La boîte</h4><p>Matière lourde. On ne la jette pas — on l'expose, on la photographie. Elle vit après l'achat. C'est du marketing non payé.</p></div>
+      <div class="pkg-detail-item"><h4>La numérotation</h4><p>001 à 100 visible sur la pièce et sur la boîte. Les 20 dernières portent la signature des 4 fondateurs.</p></div>
+      <div class="pkg-detail-item"><h4>Les bonbons Corvan</h4><p>Inattendu. Immédiatement postable. Le luxe qui ne se prend pas au sérieux — c'est précisément ça, le luxe Gen Z.</p></div>
+      <div class="pkg-detail-item"><h4>Le QR code</h4><p>Accès privatif à la prochaine collection. Réservé aux 100 premiers acheteurs. La fidélité structure la hiérarchie.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ÉQUIPES -->
+<div id="equipes"></div>
+<section>
+  <div class="s-label r">04 — Missions par équipe</div>
+  <h2 class="s-title r">Chacun sait<br><em>exactement</em><br>ce qu'il porte.</h2>
+
+  <div class="teams-grid r">
+    <div class="team-card featured">
+      <div class="team-head">
+        <div><div class="team-name">Direction</div><p style="font-size:11px;color:var(--dim);margin-top:4px">Andrej · Vanja · Konstatin · Akeem</p></div>
+        <div class="team-count">4 fondateurs</div>
+      </div>
+      <p class="team-mission">Garder la vision intacte à chaque étape. Valider les scripts avant publication. Décider du design de la veste. Tenir le cap quand la pression communautaire pousse dans tous les sens.</p>
+      <ul class="team-tasks">
+        <li>Valider chaque épisode avant publication — rien ne sort sans accord</li>
+        <li>Définir le brief créatif de la veste à mi-2026</li>
+        <li>Gérer les partenariats et accords éventuels</li>
+        <li>Construire les relations presse et influenceurs clés</li>
+        <li>Piloter la newsletter — ton, fréquence, accès</li>
+      </ul>
+      <div class="team-identity">
+        <div class="team-identity-label">Adhésion à l'identité Corvan</div>
+        <div class="identity-bars">
+          <div class="id-bar"><span>Vision long terme</span><div class="id-bar-track"><div class="id-bar-fill" style="width:98%"></div></div></div>
+          <div class="id-bar"><span>Luxe & codes visuels</span><div class="id-bar-track"><div class="id-bar-fill" style="width:95%"></div></div></div>
+          <div class="id-bar"><span>Autorité de marque</span><div class="id-bar-track"><div class="id-bar-fill" style="width:100%"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="team-card">
+      <div class="team-head">
+        <div><div class="team-name">Acteurs de la série</div><p style="font-size:11px;color:var(--dim);margin-top:4px">7 personnages · 7 univers</p></div>
+        <div class="team-count">7 membres</div>
+      </div>
+      <p class="team-mission">Incarner un personnage — pas jouer un rôle. Chaque membre de l'équipe est un univers distinct. La série fonctionne parce que ces 7 personnes sont vraies, pas parce qu'elles sont belles.</p>
+      <ul class="team-tasks">
+        <li>S'approprier son personnage — backstory, codes, attitude</li>
+        <li>Être disponible pour les tournages planifiés et spontanés</li>
+        <li>Interagir en commentaires sous sa propre identité</li>
+        <li>Ne jamais briser le personnage publiquement</li>
+        <li>Proposer des idées de scènes à la direction</li>
+      </ul>
+      <div class="team-identity">
+        <div class="team-identity-label">Adhésion à l'identité Corvan</div>
+        <div class="identity-bars">
+          <div class="id-bar"><span>Présence caméra</span><div class="id-bar-track"><div class="id-bar-fill" style="width:85%"></div></div></div>
+          <div class="id-bar"><span>Cohérence personnage</span><div class="id-bar-track"><div class="id-bar-fill" style="width:90%"></div></div></div>
+          <div class="id-bar"><span>Engagement communauté</span><div class="id-bar-track"><div class="id-bar-fill" style="width:88%"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="team-card">
+      <div class="team-head">
+        <div><div class="team-name">Marketing & Réseaux</div><p style="font-size:11px;color:var(--dim);margin-top:4px">TikTok · Instagram · Newsletter</p></div>
+        <div class="team-count">Pôle digital</div>
+      </div>
+      <p class="team-mission">Transformer le contenu en présence. Chaque épisode doit vivre sur toutes les plateformes dans les 24h. La communauté ne doit jamais sentir un silence de plus de 72h.</p>
+      <ul class="team-tasks">
+        <li>Publier et optimiser chaque épisode sur TikTok, Reels, Shorts</li>
+        <li>Animer les commentaires — relances, défis, questions ouvertes</li>
+        <li>Gérer les inscriptions newsletter et les codes d'accès</li>
+        <li>Analyser les performances hebdomadaires — vues, rétention, follows</li>
+        <li>Identifier et contacter les créateurs communautaires à fort engagement</li>
+      </ul>
+      <div class="team-identity">
+        <div class="team-identity-label">Adhésion à l'identité Corvan</div>
+        <div class="identity-bars">
+          <div class="id-bar"><span>Ton de marque</span><div class="id-bar-track"><div class="id-bar-fill" style="width:92%"></div></div></div>
+          <div class="id-bar"><span>Rigueur de publication</span><div class="id-bar-track"><div class="id-bar-fill" style="width:87%"></div></div></div>
+          <div class="id-bar"><span>Lecture des données</span><div class="id-bar-track"><div class="id-bar-fill" style="width:80%"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="team-card" style="background:rgba(184,154,92,.02);border-color:rgba(184,154,92,.15)">
+      <div class="team-head">
+        <div><div class="team-name">Production vidéo</div><p style="font-size:11px;color:var(--gold2);margin-top:4px">Point critique — à résoudre en priorité</p></div>
+        <div class="team-count">À recruter</div>
+      </div>
+      <p class="team-mission">C'est le seul point non résolu à ce jour. Sans production solide, rien d'autre ne démarre. Un cameraman et un monteur sont nécessaires avant le premier tournage.</p>
+      <ul class="team-tasks">
+        <li>Tourner les épisodes avec qualité cinématique — pas amateur</li>
+        <li>Montage en moins de 48h après tournage</li>
+        <li>Respecter le format vertical 9:16 optimisé TikTok</li>
+        <li>Créer les assets annexes : teasers, extraits Stories</li>
+        <li>Gérer l'archivage et la continuité visuelle entre épisodes</li>
+      </ul>
+      <div class="team-identity">
+        <div class="team-identity-label">Priorité de recrutement</div>
+        <div class="identity-bars">
+          <div class="id-bar"><span>Urgence</span><div class="id-bar-track"><div class="id-bar-fill" style="width:100%;background:#c9a96e"></div></div></div>
+          <div class="id-bar"><span>Impact sur le plan</span><div class="id-bar-track"><div class="id-bar-fill" style="width:100%;background:#c9a96e"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- DROP -->
+<div id="drop"></div>
+<section>
+  <div class="s-label r">05 — Le Drop</div>
+  <h2 class="s-title r">100 pièces.<br><em>Hiver 2026.</em></h2>
+
+  <div class="drop-hero r">
+    <h2>La veste <em>Corvan.</em></h2>
+    <p>Elle arrive après que l'audience existe. Jamais avant. La série construit l'attente pendant des mois — le drop la libère en 48 heures. Ce qui ne se réimprime pas se collectionne.</p>
+  </div>
+
+  <div class="drop-specs r">
+    <div class="drop-spec"><div class="drop-spec-n">100</div><div class="drop-spec-label">Exemplaires numérotés</div><div class="drop-spec-note">001 à 100. Numérotation physique sur la pièce et la boîte. Jamais réimprimée.</div></div>
+    <div class="drop-spec"><div class="drop-spec-n">20</div><div class="drop-spec-label">Pièces exclusives signées</div><div class="drop-spec-note">Signature des 4 fondateurs. Prix séparé. Réservées aux membres newsletter les plus anciens.</div></div>
+    <div class="drop-spec"><div class="drop-spec-n">48h</div><div class="drop-spec-label">Avance newsletter</div><div class="drop-spec-note">Les inscrits accèdent au drop 48h avant tout le monde. Les autres n'achètent pas.</div></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ROADMAP -->
+<div id="roadmap"></div>
+<section>
+  <div class="s-label r">06 — Roadmap</div>
+  <h2 class="s-title r">La route.<br><em>Étape par étape.</em></h2>
+
+  <div class="roadmap-timeline r">
+    <div class="rm-phase active">
+      <div class="rm-date">Maintenant</div>
+      <div class="rm-line"></div>
+      <div class="rm-content">
+        <h3>Fondations</h3>
+        <p>Résoudre la production vidéo. Briefer les 7 acteurs sur leur personnage. Écrire les scripts des 4 premiers épisodes. Rien ne tourne avant que tout soit prêt.</p>
+        <div class="rm-tags"><span class="rm-tag">Recrutement prod</span><span class="rm-tag">Briefing acteurs</span><span class="rm-tag">Scripts EP01–04</span></div>
+      </div>
+    </div>
+    <div class="rm-phase">
+      <div class="rm-date">Début 2026</div>
+      <div class="rm-line"></div>
+      <div class="rm-content">
+        <h3>Lancement série</h3>
+        <p>Publication Épisode 01. Rythme hebdomadaire ou bi-mensuel. Activation des défis communautaires. Ouverture des inscriptions newsletter avec code d'accès.</p>
+        <div class="rm-tags"><span class="rm-tag">Épisode 01</span><span class="rm-tag">Newsletter ouverte</span><span class="rm-tag">Défis communauté</span></div>
+      </div>
+    </div>
+    <div class="rm-phase">
+      <div class="rm-date">Mi-2026</div>
+      <div class="rm-line"></div>
+      <div class="rm-content">
+        <h3>Construction de l'attente</h3>
+        <p>La veste entre dans les épisodes sans être nommée. La communauté débat, imagine, anticipe. Le FOMO monte. Les inscriptions newsletter se ferment.</p>
+        <div class="rm-tags"><span class="rm-tag">Teaser veste</span><span class="rm-tag">Newsletter fermée</span><span class="rm-tag">FOMO activé</span></div>
+      </div>
+    </div>
+    <div class="rm-phase">
+      <div class="rm-date">Hiver 2026</div>
+      <div class="rm-line"></div>
+      <div class="rm-content">
+        <h3>Le Drop</h3>
+        <p>100 vestes numérotées. Accès newsletter 48h avant. 20 pièces signées. L'audience devient client. Le cycle recommence avec la collection suivante.</p>
+        <div class="rm-tags"><span class="rm-tag">100 pièces</span><span class="rm-tag">Accès privé 48h</span><span class="rm-tag">QR → collection 2</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLOSING -->
+<div class="closing">
+  <p class="closing-quote">Corvan n'est pas une marque de vêtements.<br><em>C'est une histoire que l'on porte.</em></p>
+  <p class="closing-sub">Maison Corvan — Document interne confidentiel — 2026</p>
+</div>
+
+<footer>
+  <span class="f-brand">Maison Corvan</span>
+  <span class="f-note">Usage interne exclusif — Fondateurs & Équipes</span>
+</footer>
+
+<script>
+// Cursor
+const cur=document.getElementById('cur'),cur2=document.getElementById('cur2');
+let mx=0,my=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cur.style.left=mx+'px';cur.style.top=my+'px';
+  cur2.style.left=mx+'px';cur2.style.top=my+'px';
+});
+
+// Hero BG grid
+const hbg=document.getElementById('hbg');
+for(let i=0;i<64;i++){const s=document.createElement('span');hbg.appendChild(s)}
+
+// Reveal on scroll
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');obs.unobserve(e.target)}})
+},{threshold:.07});
+document.querySelectorAll('.r').forEach(el=>obs.observe(el));
+
+// Charts
+window.addEventListener('load',()=>{
+  const cOpts={responsive:true,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(184,154,92,.07)'},ticks:{color:'#6a6860',font:{size:10,family:'Jost'}}},y:{grid:{color:'rgba(184,154,92,.07)'},ticks:{color:'#6a6860',font:{size:10,family:'Jost'}}}}};
+
+  // Market growth chart
+  new Chart(document.getElementById('chartMarket'),{
+    type:'line',
+    data:{
+      labels:['2022','2023','2024','2025','2026','2027'],
+      datasets:[
+        {label:'Streetwear',data:[280,310,345,385,432,490],borderColor:'#c9a96e',borderWidth:1.5,pointBackgroundColor:'#c9a96e',pointRadius:3,tension:.4,fill:false},
+        {label:'Quiet Luxury',data:[95,118,148,182,224,275],borderColor:'rgba(201,169,110,.4)',borderWidth:1,pointBackgroundColor:'rgba(201,169,110,.4)',pointRadius:2,tension:.4,fill:false}
+      ]
+    },
+    options:{...cOpts,plugins:{...cOpts.plugins,tooltip:{callbacks:{label:c=>c.dataset.label+': $'+c.raw+'Md'}}}}
+  });
+
+  // TikTok monetisation
+  new Chart(document.getElementById('chartTiktok'),{
+    type:'bar',
+    data:{
+      labels:['10K','50K','100K','250K','500K','1M'],
+      datasets:[{
+        label:'Revenu estimé (€)',
+        data:[200,1000,2000,5000,10000,20000],
+        backgroundColor:'rgba(184,154,92,.25)',
+        borderColor:'rgba(184,154,92,.8)',
+        borderWidth:1
+      }]
+    },
+    options:{...cOpts,plugins:{...cOpts.plugins,tooltip:{callbacks:{label:c=>'~'+c.raw.toLocaleString('fr-FR')+'€'}}}}
+  });
+});
+</script>
+</body>
+</html>
